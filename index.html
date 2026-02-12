@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Day Book - A Gift of Love</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-600: #ec4899;
+            --pink-700: #be185d;
+            --pink-800: #831843;
+            --pink-900: #500724;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at center, #831843, #500724);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Floating Background Elements */
+        .floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .floating-element {
+            position: absolute;
+            animation: float-up linear infinite;
+            opacity: 0;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Book Container */
+        .book-container {
+            position: relative;
+            z-index: 1;
+            perspective: 1800px;
+            width: 90vw;
+            max-width: 800px;
+            height: 85vh;
+            max-height: 600px;
+        }
+        
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+        
+        /* Page Styling */
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.15, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+        
+        .page-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #fff0f5 100%);
+            border-radius: 0 8px 8px 0;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.1), 0 8px 30px rgba(0,0,0,0.3);
+            padding: 40px 30px;
+            overflow-y: auto;
+        }
+        
+        .page-front {
+            transform: rotateY(0deg);
+        }
+        
+        .page-back {
+            transform: rotateY(180deg);
+            border-radius: 8px 0 0 8px;
+        }
+        
+        /* Page thickness effect */
+        .page::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(to right, #ccc, #fff);
+            transform: translateX(-1px);
+        }
+        
+        /* Cover Page */
+        .cover-page {
+            background: #831843;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cover-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .ribbon {
+            position: absolute;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .ribbon-vertical {
+            width: 60px;
+            height: 100%;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+        }
+        
+        .ribbon-horizontal {
+            width: 100%;
+            height: 60px;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .ribbon.cut {
+            transform: scale(2) rotate(45deg);
+            opacity: 0;
+            filter: blur(10px);
+        }
+        
+        /* Corner Decorations */
+        .corner-decoration {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px double var(--pink-600);
+        }
+        
+        .corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+        .corner-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+        
+        /* Date Ribbon */
+        .date-ribbon {
+            position: absolute;
+            top: 20px;
+            right: -10px;
+            background: linear-gradient(135deg, var(--pink-600), var(--pink-700));
+            color: white;
+            padding: 8px 20px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%, 0 50%);
+        }
+        
+        /* Floating Icon Animation */
+        @keyframes float-icon {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .floating-icon {
+            font-size: 80px;
+            animation: float-icon 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--pink-600), var(--pink-800));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Tilted Card */
+        .tilted-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px dashed var(--pink-600);
+            border-radius: 15px;
+            padding: 20px;
+            transform: rotate(-1deg);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rotation));
+                opacity: 0;
+            }
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pink-600), var(--pink-700));
+            color: white;
+        }
+        
+        /* Input Styles */
+        .romantic-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--pink-600);
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .romantic-input:focus {
+            border-color: var(--pink-700);
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .overlay-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .overlay.active .overlay-content {
+            transform: scale(1);
+        }
+        
+        /* No Button Movement */
+        .button-arena {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            margin: 30px 0;
+        }
+        
+        .btn-no {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e5e7eb;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            padding: 10px 20px;
+        }
+        
+        .btn-yes {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            padding: 15px 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .book-container {
+                width: 95vw;
+                height: 90vh;
+            }
+            
+            .page-content {
+                padding: 30px 20px;
+                font-size: 14px;
+            }
+            
+            .floating-icon {
+                font-size: 60px;
+            }
+            
+            .overlay-content {
+                padding: 30px;
+                margin: 20px;
+            }
+        }
+        
+        /* Typography */
+        .script-font {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Scrollbar */
+        .page-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .page-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .page-content::-webkit-scrollbar-thumb {
+            background: var(--pink-600);
+            border-radius: 10px;
+        }
+        
+        /* Love Calculator Specific */
+        .calculator-result {
+            font-size: 80px;
+            font-family: 'Dancing Script', cursive;
+            background: linear-gradient(135deg, var(--pink-600), var(--pink-800));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .love-input-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .plus-symbol {
+            font-size: 30px;
+            color: var(--pink-600);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-bg" id="floatingBg"></div>
+    
+    <!-- Book Container -->
+    <div class="book-container">
+        <div class="book" id="book">
+            <!-- Pages will be generated by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Success Overlay -->
+    <div class="overlay" id="successOverlay">
+        <div class="overlay-content">
+            <div style="font-size: 60px; margin-bottom: 20px;">💕🎉</div>
+            <h2 class="script-font" style="font-size: 48px; color: var(--pink-600); margin-bottom: 20px;">You Said Yes!</h2>
+            <p style="font-size: 18px; color: #333; margin-bottom: 30px;">My heart is overflowing with joy! Let's see how perfect we are together!</p>
+            <button class="btn btn-primary" onclick="goToCalculator()">Calculate Our Love 💖</button>
+        </div>
+    </div>
+
+    <script>
+        // Get name from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        let userName = urlParams.get('name') || '';
+        let currentPage = 0;
+        
+        // Valentine's Week Data
+        const valentineWeek = [
+            {
+                date: 'Feb 7',
+                title: 'Rose Day',
+                emoji: '🌹',
+                description: `The delicate petals of roses carry whispers of affection, filling your life with a fragrance that speaks of endless love and admiration. Like a garden in full bloom, my feelings for you grow more beautiful with each passing day.`,
+                quote: 'A rose speaks of love silently, in a language known only to the heart.'
+            },
+            {
+                date: 'Feb 8',
+                title: 'Propose Day',
+                emoji: '💍',
+                description: `Today, I gather all the courage in my heart to speak the words that have been dancing on my lips. With every beat of my heart, I want to ask you to be mine, not just for today, but for all the tomorrows that await us.`,
+                quote: 'Will you let me spend my lifetime trying to make you smile?'
+            },
+            {
+                date: 'Feb 9',
+                title: 'Chocolate Day',
+                emoji: '🍫',
+                description: `Just as chocolate melts and fills the mouth with sweetness, your presence melts my heart and fills my life with warmth. Every moment with you is like savoring the finest truffle, rich and unforgettable.`,
+                quote: 'Life is like a box of chocolates, but with you, every piece is my favorite.'
+            },
+            {
+                date: 'Feb 10',
+                title: 'Teddy Day',
+                emoji: '🧸',
+                description: `Like a teddy bear that offers comfort on the darkest nights, you are my constant companion, my source of warmth and security. In your arms, I find a home that no place can replace.`,
+                quote: 'Small things, held close to the heart, mean more than all the treasures in the world.'
+            },
+            {
+                date: 'Feb 11',
+                title: 'Promise Day',
+                emoji: '🤝',
+                description: `I promise to love you unconditionally, to support you in your dreams, to comfort you in your sorrows, and to celebrate with you in your triumphs. These promises are not just words, but the foundation of our forever.`,
+                quote: 'I promise to love you forever, in this lifetime and beyond.'
+            },
+            {
+                date: 'Feb 12',
+                title: 'Hug Day',
+                emoji: '🤗',
+                description: `In your embrace, I find peace. Your arms are the walls that protect me from the world's storms, the sanctuary where I can be myself. Every hug from you feels like coming home.`,
+                quote: 'A hug is like a boomerang - you get it back right away.'
+            },
+            {
+                date: 'Feb 13',
+                title: 'Kiss Day',
+                emoji: '💋',
+                description: `A kiss is where words fail and hearts speak. In the gentle touch of lips, we share secrets too precious for words, promises too deep for speech, and love too infinite for expression.`,
+                quote: 'A kiss is a secret which takes the lips for the ear.'
+            },
+            {
+                date: 'Feb 14',
+                title: "Valentine's Day",
+                emoji: '❤️',
+                description: `Today, we celebrate not just a date, but the beautiful journey of togetherness we've embarked upon. You are my Valentine today and every day, the one who makes my heart skip a beat and my soul sing with joy.`,
+                quote: 'I love you not only for what you are, but for what I am when I am with you.'
+            }
+        ];
+        
+        // Generate floating background elements
+        function createFloatingElements() {
+            const container = document.getElementById('floatingBg');
+            const elements = ['❤️', '🌹', '🎁', '✨', '💕', '💖'];
+            
+            // Background layer
+            for (let i = 0; i < 20; i++) {
+                const elem = document.createElement('div');
+                elem.className = 'floating-element';
+                elem.textContent = elements[Math.floor(Math.random() * elements.length)];
+                elem.style.left = Math.random() * 100 + '%';
+                elem.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                elem.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                elem.style.animationDelay = Math.random() * 5 + 's';
+                elem.style.opacity = '0.3';
+                container.appendChild(elem);
+            }
+            
+            // Foreground layer
+            for (let i = 0; i < 15; i++) {
+                const elem = document.createElement('div');
+                elem.className = 'floating-element';
+                elem.textContent = elements[Math.floor(Math.random() * elements.length)];
+                elem.style.left = Math.random() * 100 + '%';
+                elem.style.fontSize = (Math.random() * 15 + 20) + 'px';
+                elem.style.animationDuration = (Math.random() * 8 + 12) + 's';
+                elem.style.animationDelay = Math.random() * 3 + 's';
+                elem.style.opacity = '0.5';
+                container.appendChild(elem);
+            }
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#ec4899', '#FFD700', '#ffffff', '#be185d'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = '50%';
+                confetti.style.top = '50%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                const tx = (Math.random() - 0.5) * 1000;
+                const ty = (Math.random() - 0.5) * 1000;
+                const rotation = Math.random() * 720;
+                
+                confetti.style.setProperty('--tx', tx + 'px');
+                confetti.style.setProperty('--ty', ty + 'px');
+                confetti.style.setProperty('--rotation', rotation + 'deg');
+                confetti.style.animation = `confetti-fall ${Math.random() * 2 + 2}s ease-out forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+        
+        // Generate all pages
+        function generatePages() {
+            const book = document.getElementById('book');
+            book.innerHTML = '';
+            
+            // Cover Page (Page 0)
+            const coverPage = createCoverPage();
+            book.appendChild(coverPage);
+            
+            // Valentine Week Pages (Pages 1-8)
+            valentineWeek.forEach((day, index) => {
+                const page = createWeekPage(day, index + 1);
+                book.appendChild(page);
+            });
+            
+            // Proposal Page (Page 9)
+            const proposalPage = createProposalPage();
+            book.appendChild(proposalPage);
+            
+            // Love Calculator Page (Page 10)
+            const calculatorPage = createCalculatorPage();
+            book.appendChild(calculatorPage);
+        }
+        
+        // Create Cover Page
+        function createCoverPage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = 1000;
+            
+            const hasName = userName !== '';
+            
+            const frontContent = `
+                <div class="page-content page-front cover-page">
+                    <div class="cover-pattern"></div>
+                    <div class="ribbon ribbon-vertical ${hasName ? 'cut' : ''}" id="ribbonV"></div>
+                    <div class="ribbon ribbon-horizontal ${hasName ? 'cut' : ''}" id="ribbonH"></div>
+                    
+                    <div style="position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
+                        <div class="floating-icon" style="margin-bottom: 30px;">🎁</div>
+                        
+                        ${hasName ? `
+                            <h1 class="script-font" style="font-size: 48px; color: white; margin-bottom: 20px;">
+                                For You, ${userName}
+                            </h1>
+                            <p style="color: rgba(255,255,255,0.9); font-size: 18px; margin-bottom: 30px;">
+                                A special gift awaits inside...
+                            </p>
+                            <button class="btn btn-primary" onclick="cutRibbon()">
+                                Cut Ribbon ✂️
+                            </button>
+                        ` : `
+                            <h1 class="script-font" style="font-size: 48px; color: white; margin-bottom: 20px;">
+                                For Someone Special
+                            </h1>
+                            <div style="background: rgba(255,255,255,0.9); padding: 30px; border-radius: 20px; margin-top: 20px; max-width: 300px;">
+                                <input type="text" id="nameInput" class="romantic-input" placeholder="Enter your name..." style="margin-bottom: 15px;" onkeypress="if(event.key==='Enter') cutRibbon()">
+                                <button class="btn btn-primary" onclick="cutRibbon()">
+                                    Cut Ribbon ✂️
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+            
+            const backContent = `
+                <div class="page-content page-back" style="display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 120px; opacity: 0.1;">🎁</div>
+                </div>
+            `;
+            
+            page.innerHTML = frontContent + backContent;
+            return page;
+        }
+        
+        // Create Week Page
+        function createWeekPage(day, pageNum) {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = 1000 - pageNum;
+            page.onclick = () => flipPage(pageNum);
+            
+            const frontContent = `
+                <div class="page-content page-front">
+                    <div class="date-ribbon">${day.date}</div>
+                    <div class="corner-decoration corner-tl"></div>
+                    <div class="corner-decoration corner-tr"></div>
+                    <div class="corner-decoration corner-bl"></div>
+                    <div class="corner-decoration corner-br"></div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <div class="floating-icon">${day.emoji}</div>
+                    </div>
+                    
+                    <h2 class="gradient-text serif-font" style="font-size: 36px; text-align: center; margin: 20px 0;">
+                        ${day.title}
+                    </h2>
+                    
+                    <p style="text-align: center; color: var(--pink-700); font-size: 16px; margin-bottom: 20px;">
+                        Dearest ${userName || 'My Love'},
+                    </p>
+                    
+                    <div class="tilted-card">
+                        <p style="color: #333; line-height: 1.8; font-size: 15px;">
+                            ${day.description}
+                        </p>
+                    </div>
+                    
+                    <p class="script-font" style="font-size: 20px; color: var(--pink-700); text-align: center; font-style: italic; margin-top: 30px;">
+                        "${day.quote}"
+                    </p>
+                    
+                    <p style="text-align: center; color: #999; font-size: 14px; margin-top: 40px;">
+                        Tap to Continue →
+                    </p>
+                </div>
+            `;
+            
+            const backContent = `
+                <div class="page-content page-back" style="display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 120px; opacity: 0.1;">${day.emoji}</div>
+                </div>
+            `;
+            
+            page.innerHTML = frontContent + backContent;
+            return page;
+        }
+        
+        // Create Proposal Page
+        function createProposalPage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = 991;
+            
+            const frontContent = `
+                <div class="page-content page-front">
+                    <div class="corner-decoration corner-tl"></div>
+                    <div class="corner-decoration corner-tr"></div>
+                    <div class="corner-decoration corner-bl"></div>
+                    <div class="corner-decoration corner-br"></div>
+                    
+                    <div style="text-align: center; padding: 20px;">
+                        <p style="color: var(--pink-700); font-size: 18px; margin-bottom: 10px;">
+                            ${userName || 'My Dearest'},
+                        </p>
+                        
+                        <h1 class="script-font gradient-text" style="font-size: 48px; margin: 30px 0;">
+                            Will You Be My Valentine?
+                        </h1>
+                        
+                        <p style="color: #333; font-size: 16px; line-height: 1.8; margin: 30px 0;">
+                            Through these pages, I've shared my heart with you. Every word, every moment has been leading to this question. You make my world brighter, my days sweeter, and my heart fuller. I can't imagine celebrating this day, or any day, without you.
+                        </p>
+                        
+                        <div class="button-arena">
+                            <button class="btn btn-primary btn-yes" onclick="handleYes(event)">
+                                YES! ❤️
+                            </button>
+                            <button class="btn btn-no" id="noBtn" onmouseenter="moveNoButton()" onclick="moveNoButton()">
+                                No
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const backContent = `
+                <div class="page-content page-back" style="display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 120px; opacity: 0.1;">💝</div>
+                </div>
+            `;
+            
+            page.innerHTML = frontContent + backContent;
+            return page;
+        }
+        
+        // Create Calculator Page
+        function createCalculatorPage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = 990;
+            
+            const frontContent = `
+                <div class="page-content page-front">
+                    <div class="corner-decoration corner-tl"></div>
+                    <div class="corner-decoration corner-tr"></div>
+                    <div class="corner-decoration corner-bl"></div>
+                    <div class="corner-decoration corner-br"></div>
+                    
+                    <div style="text-align: center; padding: 20px;">
+                        <h1 class="gradient-text serif-font" style="font-size: 42px; margin-bottom: 30px;">
+                            Love Calculator 💕
+                        </h1>
+                        
+                        <div class="love-input-container">
+                            <input type="text" id="name1" class="romantic-input" value="${userName || ''}" readonly style="background: rgba(236, 72, 153, 0.1);">
+                            <span class="plus-symbol">+</span>
+                            <input type="text" id="name2" class="romantic-input" placeholder="Your partner's name...">
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="calculateLove()" style="margin: 20px 0; width: 100%;">
+                            Calculate Compatibility 💖
+                        </button>
+                        
+                        <div id="result" style="min-height: 200px; margin: 20px 0;">
+                            <!-- Result will appear here -->
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="copyLink()" style="margin-top: 20px; display: none;" id="copyBtn">
+                            Copy Link to Send 🔗
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            const backContent = `
+                <div class="page-content page-back" style="display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 120px; opacity: 0.1;">💕</div>
+                </div>
+            `;
+            
+            page.innerHTML = frontContent + backContent;
+            return page;
+        }
+        
+        // Cut ribbon function
+        function cutRibbon() {
+            if (!userName) {
+                const nameInput = document.getElementById('nameInput');
+                if (!nameInput || !nameInput.value.trim()) {
+                    alert('Please enter your name first! 💝');
+                    return;
+                }
+                userName = nameInput.value.trim();
+                
+                // Update URL
+                const newUrl = new URL(window.location);
+                newUrl.searchParams.set('name', userName);
+                window.history.pushState({}, '', newUrl);
+            }
+            
+            // Animate ribbons
+            document.getElementById('ribbonV').classList.add('cut');
+            document.getElementById('ribbonH').classList.add('cut');
+            
+            // Create confetti
+            createConfetti();
+            
+            // Flip page after animation
+            setTimeout(() => {
+                flipPage(0);
+            }, 1000);
+        }
+        
+        // Flip page function
+        function flipPage(pageNum) {
+            if (pageNum === currentPage) {
+                const pages = document.querySelectorAll('.page');
+                const page = pages[pageNum];
+                
+                if (page && !page.classList.contains('flipped')) {
+                    page.classList.add('flipped');
+                    currentPage++;
+                    
+                    // Update z-index after flip
+                    setTimeout(() => {
+                        page.style.zIndex = 990 - pageNum;
+                    }, 600);
+                }
+            }
+        }
+        
+        // Move No button
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            const arena = noBtn.parentElement;
+            const arenaRect = arena.getBoundingClientRect();
+            
+            const maxX = arenaRect.width - noBtn.offsetWidth - 40;
+            const maxY = arenaRect.height - noBtn.offsetHeight;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.right = 'auto';
+        }
+        
+        // Handle Yes click
+        function handleYes(event) {
+            event.stopPropagation();
+            createConfetti();
+            document.getElementById('successOverlay').classList.add('active');
+        }
+        
+        // Go to calculator
+        function goToCalculator() {
+            document.getElementById('successOverlay').classList.remove('active');
+            flipPage(9);
+        }
+        
+        // Calculate Love
+        function calculateLove() {
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+            
+            if (!name2) {
+                alert("Please enter your partner's name! 💕");
+                return;
+            }
+            
+            // Calculate score
+            let score;
+            const combined = (name1 + name2).toLowerCase();
+            
+            if (name1.toLowerCase() === name2.toLowerCase() || combined.includes('love')) {
+                score = 100;
+            } else {
+                let sum = 0;
+                for (let char of combined) {
+                    sum += char.charCodeAt(0);
+                }
+                score = 60 + (sum % 40);
+            }
+            
+            // Animate result
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="calculator-result" id="scoreDisplay">0%</div>
+                <p id="message" style="font-size: 18px; color: var(--pink-700); font-weight: 600;"></p>
+            `;
+            
+            // Animate counting
+            let current = 0;
+            const interval = setInterval(() => {
+                current++;
+                document.getElementById('scoreDisplay').textContent = current + '%';
+                
+                if (current >= score) {
+                    clearInterval(interval);
+                    
+                    // Show message
+                    let message = '';
+                    if (score >= 90) {
+                        message = 'Perfect Match! Soulmates Forever! 💕';
+                        createConfetti();
+                    } else if (score >= 80) {
+                        message = 'Great chemistry! Love is in the air! 💖';
+                    } else {
+                        message = 'Good potential! Keep nurturing your love! 💝';
+                    }
+                    
+                    document.getElementById('message').textContent = message;
+                    document.getElementById('copyBtn').style.display = 'block';
+                }
+            }, 20);
+        }
+        
+        // Copy link
+        function copyLink() {
+            const url = new URL(window.location);
+            url.searchParams.set('name', userName);
+            
+            navigator.clipboard.writeText(url.toString()).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.textContent;
+                btn.textContent = 'Link Copied! ✅';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Initialize
+        createFloatingElements();
+        generatePages();
+    </script>
+</body>
+</html>
